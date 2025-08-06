@@ -5,6 +5,7 @@ A comprehensive, enterprise-grade multi-tenant CRM SaaS backend built with NestJ
 ## 🚀 Features
 
 ### Core Features
+
 - **Multi-Tenant Architecture**: Complete tenant isolation with tenant-specific data
 - **Role-Based Access Control (RBAC)**: Keycloak-style authorization model
 - **JWT Authentication**: Secure token-based authentication with refresh tokens
@@ -15,6 +16,7 @@ A comprehensive, enterprise-grade multi-tenant CRM SaaS backend built with NestJ
 - **Logging**: Structured logging with Pino
 
 ### CRM Features
+
 - **Contact Management**: Full contact lifecycle management
 - **Ticket System**: Support ticket tracking and management
 - **Campaign Management**: Marketing campaign organization
@@ -23,6 +25,7 @@ A comprehensive, enterprise-grade multi-tenant CRM SaaS backend built with NestJ
 - **Role Management**: Flexible role assignment system
 
 ### RBAC System
+
 - **Resources**: Define system resources (user, contact, ticket, etc.)
 - **Scopes**: Define actions (list, create, read, update, delete, assign, etc.)
 - **ResourceScope**: Map resources to available scopes
@@ -34,7 +37,7 @@ A comprehensive, enterprise-grade multi-tenant CRM SaaS backend built with NestJ
 
 The project follows Clean/Hexagonal Architecture with clear separation of concerns:
 
-```
+bash```
 src/
 ├── domain/                 # Domain layer (entities, business rules)
 │   └── entities/          # TypeORM entities
@@ -49,7 +52,7 @@ src/
 │   ├── decorators/      # Custom decorators
 │   └── strategies/      # Passport strategies
 └── config/              # Configuration management
-```
+bash```
 
 ## 🛠️ Technology Stack
 
@@ -65,7 +68,7 @@ src/
 
 ## 📋 Prerequisites
 
-- Node.js v18+ 
+- Node.js v18+
 - PostgreSQL 12+
 - Redis (optional, for caching)
 - Docker & Docker Compose (for containerized setup)
@@ -133,14 +136,14 @@ docker-compose up -d
 #### Option B: Local Setup
 
 1. Create PostgreSQL database:
-```sql
+sql```sql
 CREATE DATABASE crm_saas;
-```
+sql```
 
 2. Run the application:
-```bash
+bash```bash
 npm run start:dev
-```
+bash```
 
 ### 4. Database Seeding
 
@@ -151,16 +154,17 @@ npm run seed
 ```
 
 This will create:
+
 - Default resources and scopes
 - Predefined roles (Super Admin, Admin, Manager, Agent, Viewer)
 - Permission mappings
-- Super admin user (admin@example.com / admin123)
+- Super admin user ([admin@example.com](mailto:admin@example.com) / admin123)
 
 ### 5. Access the Application
 
-- **API**: http://localhost:3008/api
-- **Swagger Documentation**: http://localhost:3008/api/docs
-- **Health Check**: http://localhost:3008/api/health
+- **API**: <http://localhost:3008/api>
+- **Swagger Documentation**: <http://localhost:3008/api/docs>
+- **Health Check**: <http://localhost:3008/api/health>
 
 ## 🔐 Authentication & Authorization
 
@@ -189,8 +193,9 @@ curl -X GET http://localhost:3008/api/contacts \
 ## 📊 RBAC System
 
 ### Resources
+
 - `user`: User management
-- `role`: Role management  
+- `role`: Role management
 - `permission`: Permission management
 - `contact`: Contact management
 - `ticket`: Ticket management
@@ -199,6 +204,7 @@ curl -X GET http://localhost:3008/api/contacts \
 - `auth`: Authentication
 
 ### Scopes
+
 - `list`: List/view all records
 - `create`: Create new records
 - `read`: Read/view specific record
@@ -222,12 +228,14 @@ curl -X GET http://localhost:3008/api/contacts \
 ### Available Endpoints
 
 #### Authentication
+
 - `POST /api/auth/login` - User login
 - `POST /api/auth/register` - User registration
 - `POST /api/auth/refresh` - Refresh access token
 - `POST /api/auth/logout` - User logout
 
 #### Contacts
+
 - `GET /api/contacts` - List contacts (with filters)
 - `POST /api/contacts` - Create contact
 - `GET /api/contacts/:id` - Get contact by ID
@@ -236,6 +244,7 @@ curl -X GET http://localhost:3008/api/contacts \
 - `GET /api/contacts/stats` - Get contact statistics
 
 #### Users (RBAC protected)
+
 - `GET /api/users` - List users
 - `POST /api/users` - Create user
 - `GET /api/users/:id` - Get user by ID
@@ -243,6 +252,7 @@ curl -X GET http://localhost:3008/api/contacts \
 - `DELETE /api/users/:id` - Delete user
 
 #### Roles (RBAC protected)
+
 - `GET /api/roles` - List roles
 - `POST /api/roles` - Create role
 - `GET /api/roles/:id` - Get role by ID
@@ -252,6 +262,7 @@ curl -X GET http://localhost:3008/api/contacts \
 ### Query Parameters
 
 Most list endpoints support:
+
 - `page`: Page number (default: 1)
 - `limit`: Items per page (default: 10)
 - `search`: Search term
@@ -312,7 +323,7 @@ npm run migration:revert
 
 ### Project Structure
 
-```
+bash```
 src/
 ├── domain/entities/           # TypeORM entities
 ├── application/
@@ -326,7 +337,7 @@ src/
 │   ├── decorators/          # Custom decorators
 │   └── strategies/          # Passport strategies
 └── config/                  # Configuration
-```
+bash```
 
 ### Adding New Features
 
@@ -383,6 +394,7 @@ This project is licensed under the MIT License.
 ## 🆘 Support
 
 For support and questions:
+
 - Create an issue in the repository
 - Check the API documentation at `/api/docs`
 - Review the logs for debugging information
@@ -390,6 +402,7 @@ For support and questions:
 ## 🔄 Changelog
 
 ### v1.0.0
+
 - Initial release
 - Multi-tenant CRM system
 - RBAC implementation
