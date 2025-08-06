@@ -1,0 +1,27 @@
+{
+  "create": {
+    "success": "Toy created successfully",
+    "error": "Failed to create toy"
+  },
+  "get": {
+    "all": "All toys retrieved successfully",
+    "one": "Toy found successfully",
+    "not_found": "Toy not found"
+  },
+  "update": {
+    "success": "Toy updated successfully",
+    "error": "Failed to update toy"
+  },
+  "delete": {
+    "success": "Toy deleted successfully",
+    "error": "Failed to delete toy"
+  },
+  "category": {
+    "found": "Toys in category found successfully",
+    "not_found": "No toys found in this category"
+  },
+  "stock": {
+    "updated": "Toy stock updated successfully",
+    "error": "Failed to update toy stock"
+  }
+}

@@ -1,0 +1,223 @@
+### Variables
+@baseUrl = http://localhost:3008
+@tenantId = default-tenant-12345678-1234-1234-1234-123456789012
+
+### Health Check
+GET {{baseUrl}}/api/health
+
+### Root Endpoint
+GET {{baseUrl}}/api
+
+### ========================================
+### AUTHENTICATION ENDPOINTS
+### ========================================
+
+### User Registration
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+X-Tenant-ID: {{tenantId}}
+
+{
+  "email": "user@example.com",
+  "password": "password123",
+  "firstName": "John",
+  "lastName": "Doe",
+  "phone": "+1234567890"
+}
+
+### User Login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+X-Tenant-ID: {{tenantId}}
+
+{
+  "email": "admin@example.com",
+  "password": "admin123"
+}
+
+### Refresh Token
+POST {{baseUrl}}/api/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "your-refresh-token-here"
+}
+
+### Logout (requires authentication)
+POST {{baseUrl}}/api/auth/logout
+Authorization: Bearer your-access-token-here
+X-Tenant-ID: {{tenantId}}
+
+### ========================================
+### CONTACTS ENDPOINTS
+### ========================================
+
+### Create Contact (requires authentication)
+POST {{baseUrl}}/api/contacts
+Authorization: Bearer your-access-token-here
+Content-Type: application/json
+X-Tenant-ID: {{tenantId}}
+
+{
+  "firstName": "Jane",
+  "lastName": "Smith",
+  "email": "jane.smith@example.com",
+  "phone": "+1234567890",
+  "company": "Acme Corp",
+  "position": "Manager",
+  "status": "active",
+  "source": "website",
+  "notes": "Potential customer"
+}
+
+### Get All Contacts (requires authentication)
+GET {{baseUrl}}/api/contacts
+Authorization: Bearer your-access-token-here
+X-Tenant-ID: {{tenantId}}
+
+### Get All Contacts with Pagination
+GET {{baseUrl}}/api/contacts?page=1&limit=10
+Authorization: Bearer your-access-token-here
+X-Tenant-ID: {{tenantId}}
+
+### Get All Contacts with Filters
+GET {{baseUrl}}/api/contacts?status=active&source=website&search=Jane
+Authorization: Bearer your-access-token-here
+X-Tenant-ID: {{tenantId}}
+
+### Get Contact by ID (requires authentication)
+GET {{baseUrl}}/api/contacts/contact-id-here
+Authorization: Bearer your-access-token-here
+X-Tenant-ID: {{tenantId}}
+
+### Update Contact (requires authentication)
+PATCH {{baseUrl}}/api/contacts/contact-id-here
+Authorization: Bearer your-access-token-here
+Content-Type: application/json
+X-Tenant-ID: {{tenantId}}
+
+{
+  "firstName": "Jane Updated",
+  "phone": "+1987654321",
+  "status": "inactive"
+}
+
+### Delete Contact (requires authentication)
+DELETE {{baseUrl}}/api/contacts/contact-id-here
+Authorization: Bearer your-access-token-here
+X-Tenant-ID: {{tenantId}}
+
+### Get Contact Statistics (requires authentication)
+GET {{baseUrl}}/api/contacts/stats
+Authorization: Bearer your-access-token-here
+X-Tenant-ID: {{tenantId}}
+
+### Get Contacts by Status
+GET {{baseUrl}}/api/contacts/status/active
+Authorization: Bearer your-access-token-here
+X-Tenant-ID: {{tenantId}}
+
+### Get Contacts by Source
+GET {{baseUrl}}/api/contacts/source/website
+Authorization: Bearer your-access-token-here
+X-Tenant-ID: {{tenantId}}
+
+### Search Contacts
+GET {{baseUrl}}/api/contacts/search?q=Jane
+Authorization: Bearer your-access-token-here
+X-Tenant-ID: {{tenantId}}
+
+### ========================================
+### SWAGGER DOCUMENTATION
+### ========================================
+
+### Access Swagger Documentation
+GET {{baseUrl}}/api/docs
+
+### ========================================
+### TESTING WITH DIFFERENT TENANTS
+### ========================================
+
+@tenant2Id = tenant2-12345678-1234-1234-1234-123456789012
+
+### Create Contact for Different Tenant
+POST {{baseUrl}}/api/contacts
+Authorization: Bearer your-access-token-here
+Content-Type: application/json
+X-Tenant-ID: {{tenant2Id}}
+
+{
+  "firstName": "Bob",
+  "lastName": "Johnson",
+  "email": "bob.johnson@example.com",
+  "phone": "+1122334455",
+  "company": "Tech Corp",
+  "position": "Developer",
+  "status": "active",
+  "source": "referral"
+}
+
+### Get Contacts for Different Tenant
+GET {{baseUrl}}/api/contacts
+Authorization: Bearer your-access-token-here
+X-Tenant-ID: {{tenant2Id}}
+
+### ========================================
+### ERROR TESTING
+### ========================================
+
+### Test Invalid Login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+X-Tenant-ID: {{tenantId}}
+
+{
+  "email": "invalid@example.com",
+  "password": "wrongpassword"
+}
+
+### Test Contact Creation without Authentication
+POST {{baseUrl}}/api/contacts
+Content-Type: application/json
+X-Tenant-ID: {{tenantId}}
+
+{
+  "firstName": "Test",
+  "lastName": "User",
+  "email": "test@example.com"
+}
+
+### Test Contact Creation with Invalid Data
+POST {{baseUrl}}/api/contacts
+Authorization: Bearer your-access-token-here
+Content-Type: application/json
+X-Tenant-ID: {{tenantId}}
+
+{
+  "firstName": "",
+  "email": "invalid-email"
+}
+
+### ========================================
+### USAGE INSTRUCTIONS
+### ========================================
+
+# 1. First run the seed script to create initial data:
+#    npm run seed
+#
+# 2. Start the application:
+#    npm run start:dev
+#
+# 3. Use the health check endpoint to verify the service is running
+#
+# 4. Register a new user or use the default super admin:
+#    Email: admin@example.com
+#    Password: admin123
+#
+# 5. Login to get an access token
+#
+# 6. Use the access token in the Authorization header for protected endpoints
+#
+# 7. Always include the X-Tenant-ID header for multi-tenant operations
+#
+# 8. Check the Swagger documentation at /api/docs for detailed API information

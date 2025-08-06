@@ -1,0 +1,17 @@
+services:
+  custody_backend:
+    build:
+      context: .
+      target: development
+    volumes:
+      - .:/usr/src/app
+    networks:
+      - smart_serve_global_network
+    scale: 1
+    env_file:
+      - .env
+
+networks:
+  smart_serve_global_network:
+    external:
+      name: smart_serve_global_network
