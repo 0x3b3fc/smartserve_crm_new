@@ -1,372 +1,388 @@
-# Multi-Tenant CRM SaaS Backend
+# 🚀 CRM SaaS Backend Platform
 
-A comprehensive, enterprise-grade multi-tenant CRM SaaS backend built with NestJS, TypeORM, and PostgreSQL, featuring a robust Role-Based Access Control (RBAC) system.
+A comprehensive, production-ready multi-tenant CRM SaaS backend built with **NestJS**, **PostgreSQL**, and **Redis**. Features enterprise-grade **RBAC**, **multi-tenancy**, **VoIP integration**, and **real-time capabilities**.
 
-## 🚀 Features
+## 🎯 Features
 
-### Core Features
-- **Multi-Tenant Architecture**: Complete tenant isolation with tenant-specific data
-- **Role-Based Access Control (RBAC)**: Keycloak-style authorization model
-- **JWT Authentication**: Secure token-based authentication with refresh tokens
-- **RESTful API**: Comprehensive CRUD operations for all entities
-- **Swagger Documentation**: Interactive API documentation
-- **Rate Limiting**: Built-in request throttling
-- **Validation**: Request/response validation with class-validator
-- **Logging**: Structured logging with Pino
+### 🔐 **Authentication & Authorization**
+- **JWT-based authentication** with access & refresh tokens
+- **Multi-Factor Authentication (MFA)** - TOTP, SMS, Email
+- **Keycloak-style RBAC** with Resources, Scopes, and Permissions
+- **Organization-based multi-tenancy**
+- **Session management** with Redis
+- **Password policies** and secure password reset
 
-### CRM Features
-- **Contact Management**: Full contact lifecycle management
-- **Ticket System**: Support ticket tracking and management
-- **Campaign Management**: Marketing campaign organization
-- **Call Logging**: Track and manage call activities
-- **User Management**: Complete user administration
-- **Role Management**: Flexible role assignment system
+### 👥 **User & Organization Management**
+- **Multi-tenant user management**
+- **Role-based access control**
+- **Organization isolation**
+- **User preferences** and settings
+- **Audit logging** for all user actions
 
-### RBAC System
-- **Resources**: Define system resources (user, contact, ticket, etc.)
-- **Scopes**: Define actions (list, create, read, update, delete, assign, etc.)
-- **ResourceScope**: Map resources to available scopes
-- **Permissions**: Assign resource-scope combinations to roles
-- **UserRole**: Assign roles to users
-- **Permission Guards**: Automatic permission checking on all endpoints
+### 📞 **CRM Core Features**
+- **Contact management** with custom fields
+- **Campaign management** with assignments
+- **Ticket system** with SLA tracking
+- **VoIP call integration** with Jambonz/SIP
+- **Call logging** and analytics
+- **Bulk import/export** capabilities
+
+### 🔔 **Notifications & Communication**
+- **Multi-channel notifications** (Email, SMS, Push)
+- **WebSocket support** for real-time updates
+- **Template-based messaging**
+- **Delivery tracking** and status
+
+### 📊 **Analytics & Reporting**
+- **Agent performance metrics**
+- **Call analytics** and outcomes
+- **Engagement scoring**
+- **Custom reports** and dashboards
+- **Data export** capabilities
+
+### ⚙️ **System Features**
+- **Rate limiting** and throttling
+- **File upload** and storage
+- **Health checks** and monitoring
+- **Docker** and **Docker Compose** support
+- **Comprehensive API documentation** with Swagger
 
 ## 🏗️ Architecture
 
-The project follows Clean/Hexagonal Architecture with clear separation of concerns:
-
+### **Clean Architecture Layers**
 ```
 src/
-├── domain/                 # Domain layer (entities, business rules)
-│   └── entities/          # TypeORM entities
-├── application/           # Application layer (use cases, DTOs)
-│   ├── controllers/       # REST API controllers
-│   ├── services/         # Business logic services
-│   ├── dto/             # Data Transfer Objects
-│   └── modules/         # NestJS modules
-├── infrastructure/       # Infrastructure layer (database, external services)
-│   ├── database/        # Database configuration and migrations
-│   ├── guards/          # Authentication and authorization guards
-│   ├── decorators/      # Custom decorators
-│   └── strategies/      # Passport strategies
-└── config/              # Configuration management
+├── auth/                 # Authentication & Authorization
+├── users/               # User management
+├── organizations/       # Multi-tenant organizations
+├── roles/              # RBAC roles
+├── permissions/        # RBAC permissions
+├── contacts/           # Contact management
+├── campaigns/          # Campaign management
+├── tickets/            # Ticket system
+├── calls/              # VoIP & call management
+├── analytics/          # Analytics & reporting
+├── settings/           # System settings
+├── notifications/      # Notification system
+└── shared/             # Shared services & utilities
 ```
 
-## 🛠️ Technology Stack
-
-- **Framework**: NestJS (Node.js)
-- **Language**: TypeScript
+### **Technology Stack**
+- **Framework**: NestJS with Express
 - **Database**: PostgreSQL with TypeORM
-- **Authentication**: JWT with Passport.js
-- **Validation**: class-validator & class-transformer
+- **Cache**: Redis for sessions and caching
+- **Authentication**: JWT + Passport.js
 - **Documentation**: Swagger/OpenAPI
-- **Logging**: Pino
-- **Testing**: Jest
 - **Containerization**: Docker & Docker Compose
-
-## 📋 Prerequisites
-
-- Node.js v18+ 
-- PostgreSQL 12+
-- Redis (optional, for caching)
-- Docker & Docker Compose (for containerized setup)
+- **Validation**: class-validator & class-transformer
 
 ## 🚀 Quick Start
 
-### 1. Clone and Install
+### **Prerequisites**
+- Node.js 18+ 
+- PostgreSQL 15+
+- Redis 7+
+- Docker & Docker Compose (optional)
 
+### **1. Clone & Install**
 ```bash
 git clone <repository-url>
 cd crm-saas-backend
-npm install
+yarn install
 ```
 
-### 2. Environment Configuration
-
-Copy the environment file and configure it:
-
+### **2. Environment Setup**
 ```bash
 cp .env.example .env
 ```
 
-Update the `.env` file with your configuration:
-
+Configure your `.env` file:
 ```env
-# Application Configuration
-PORT=3008
+# Application
 NODE_ENV=development
-LOG_LEVEL=debug
-SERVICE_NAME=crm-saas
+PORT=3000
+APP_URL=http://localhost:3000
+FRONTEND_URL=http://localhost:3001
 
-# Database Configuration
+# Database
 POSTGRES_HOST=localhost
 POSTGRES_PORT=5432
 POSTGRES_USER=postgres
 POSTGRES_PASSWORD=postgres
 POSTGRES_DATABASE=crm_saas
 
-# JWT Configuration
+# Redis
+REDIS_HOST=localhost
+REDIS_PORT=6379
+REDIS_PASSWORD=redis123
+REDIS_DB=0
+REDIS_PREFIX=crm:
+
+# JWT
 JWT_SECRET=your-super-secret-jwt-key
-JWT_REFRESH_SECRET=your-super-secret-refresh-jwt-key
+JWT_REFRESH_SECRET=your-super-secret-refresh-key
 JWT_EXPIRES_IN=15m
 JWT_REFRESH_EXPIRES_IN=7d
 
-# Redis Configuration (optional)
-REDIS_HOST=localhost
-REDIS_PORT=6379
-REDIS_PASSWORD=
-REDIS_DB=0
-REDIS_PREFIX=tenant-crm:
+# Rate Limiting
+THROTTLE_TTL=60
+THROTTLE_LIMIT=100
+
+# Swagger
+SWAGGER_TITLE=CRM SaaS API
+SWAGGER_DESCRIPTION=Multi-tenant CRM SaaS Backend API
+SWAGGER_VERSION=1.0.0
 ```
 
-### 3. Database Setup
+### **3. Database Setup**
 
-#### Option A: Docker Compose (Recommended)
-
+#### **Option A: Local PostgreSQL**
 ```bash
-# Start infrastructure services
-docker-compose -f infra/docker-compose.infra.yaml up -d
+# Create database
+createdb crm_saas
 
-# Start the application
-docker-compose up -d
+# Run migrations
+yarn migration:run
+
+# Seed initial data
+yarn seed
 ```
 
-#### Option B: Local Setup
-
-1. Create PostgreSQL database:
-```sql
-CREATE DATABASE crm_saas;
-```
-
-2. Run the application:
+#### **Option B: Docker Compose**
 ```bash
-npm run start:dev
+# Start all services
+yarn docker:compose:dev
+
+# Or for production
+yarn docker:compose:prod
 ```
 
-### 4. Database Seeding
-
-Initialize the database with default data:
-
+### **4. Start Application**
 ```bash
-npm run seed
+# Development
+yarn start:dev
+
+# Production
+yarn build
+yarn start:prod
 ```
-
-This will create:
-- Default resources and scopes
-- Predefined roles (Super Admin, Admin, Manager, Agent, Viewer)
-- Permission mappings
-- Super admin user (admin@example.com / admin123)
-
-### 5. Access the Application
-
-- **API**: http://localhost:3008/api
-- **Swagger Documentation**: http://localhost:3008/api/docs
-- **Health Check**: http://localhost:3008/api/health
-
-## 🔐 Authentication & Authorization
-
-### Login
-
-```bash
-curl -X POST http://localhost:3008/api/auth/login \
-  -H "Content-Type: application/json" \
-  -H "x-tenant-id: your-tenant-id" \
-  -d '{
-    "email": "admin@example.com",
-    "password": "admin123"
-  }'
-```
-
-### Using the API
-
-Include the JWT token in the Authorization header:
-
-```bash
-curl -X GET http://localhost:3008/api/contacts \
-  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
-  -H "x-tenant-id: your-tenant-id"
-```
-
-## 📊 RBAC System
-
-### Resources
-- `user`: User management
-- `role`: Role management  
-- `permission`: Permission management
-- `contact`: Contact management
-- `ticket`: Ticket management
-- `campaign`: Campaign management
-- `call-log`: Call log management
-- `auth`: Authentication
-
-### Scopes
-- `list`: List/view all records
-- `create`: Create new records
-- `read`: Read/view specific record
-- `update`: Update existing records
-- `delete`: Delete records
-- `assign`: Assign records to users
-- `export`: Export data
-- `import`: Import data
-- `logout`: User logout
-
-### Default Roles
-
-1. **Super Admin**: Full system access
-2. **Admin**: Administrative access (no user/role management)
-3. **Manager**: Contact, ticket, campaign, and call-log management
-4. **Agent**: Basic contact and ticket operations
-5. **Viewer**: Read-only access
 
 ## 📚 API Documentation
 
-### Available Endpoints
+Once the application is running, visit:
+- **Swagger UI**: http://localhost:3000/api/docs
+- **Health Check**: http://localhost:3000/api/health
 
-#### Authentication
-- `POST /api/auth/login` - User login
-- `POST /api/auth/register` - User registration
-- `POST /api/auth/refresh` - Refresh access token
-- `POST /api/auth/logout` - User logout
+## 🔐 Authentication
 
-#### Contacts
-- `GET /api/contacts` - List contacts (with filters)
-- `POST /api/contacts` - Create contact
-- `GET /api/contacts/:id` - Get contact by ID
-- `PATCH /api/contacts/:id` - Update contact
-- `DELETE /api/contacts/:id` - Delete contact
-- `GET /api/contacts/stats` - Get contact statistics
+### **Default Super Admin**
+After seeding, you can login with:
+- **Email**: `admin@example.com`
+- **Password**: `Admin123!`
 
-#### Users (RBAC protected)
-- `GET /api/users` - List users
-- `POST /api/users` - Create user
-- `GET /api/users/:id` - Get user by ID
-- `PATCH /api/users/:id` - Update user
-- `DELETE /api/users/:id` - Delete user
-
-#### Roles (RBAC protected)
-- `GET /api/roles` - List roles
-- `POST /api/roles` - Create role
-- `GET /api/roles/:id` - Get role by ID
-- `PATCH /api/roles/:id` - Update role
-- `DELETE /api/roles/:id` - Delete role
-
-### Query Parameters
-
-Most list endpoints support:
-- `page`: Page number (default: 1)
-- `limit`: Items per page (default: 10)
-- `search`: Search term
-- Status/enum filters specific to each entity
-
-## 🧪 Testing
-
+### **JWT Token Usage**
 ```bash
-# Unit tests
-npm run test
+# Login
+curl -X POST http://localhost:3000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "admin@example.com",
+    "password": "Admin123!"
+  }'
 
-# E2E tests
-npm run test:e2e
-
-# Test coverage
-npm run test:cov
+# Use token in subsequent requests
+curl -X GET http://localhost:3000/api/users \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
 ```
 
-## 🐳 Docker
+## 🏢 Multi-Tenancy
 
-### Development
-
-```bash
-# Start all services
-docker-compose up -d
-
-# View logs
-docker-compose logs -f
-
-# Stop services
-docker-compose down
-```
-
-### Production
-
-```bash
-# Build production image
-docker build -t crm-saas-backend .
-
-# Run with production environment
-docker run -p 3008:3008 --env-file .env.production crm-saas-backend
-```
-
-## 📝 Database Migrations
-
-```bash
-# Generate migration
-npm run migration:generate -- src/infrastructure/database/migrations/MigrationName
-
-# Run migrations
-npm run migration:run
-
-# Revert last migration
-npm run migration:revert
-```
-
-## 🔧 Development
-
-### Project Structure
-
-```
-src/
-├── domain/entities/           # TypeORM entities
-├── application/
-│   ├── controllers/          # REST API controllers
-│   ├── services/            # Business logic
-│   ├── dto/                 # Data Transfer Objects
-│   └── modules/             # NestJS modules
-├── infrastructure/
-│   ├── database/            # Database configuration
-│   ├── guards/              # Authentication guards
-│   ├── decorators/          # Custom decorators
-│   └── strategies/          # Passport strategies
-└── config/                  # Configuration
-```
-
-### Adding New Features
-
-1. **Create Entity**: Add to `src/domain/entities/`
-2. **Create DTOs**: Add to `src/application/dto/`
-3. **Create Service**: Add to `src/application/services/`
-4. **Create Controller**: Add to `src/application/controllers/`
-5. **Create Module**: Add to `src/application/modules/`
-6. **Add RBAC**: Update resources, scopes, and permissions
-7. **Update App Module**: Import new module
-
-### RBAC Integration
-
-To protect a controller method:
+The system supports **organization-based multi-tenancy**:
 
 ```typescript
-@Get()
-@Rbac('contact', 'list')
-async findAll() {
-  // Method implementation
+// Each request includes organization context
+@Permissions('contact:view')
+async getContacts(@Request() req) {
+  const organizationId = req.user.organizationId;
+  // Data is automatically filtered by organization
 }
 ```
 
-## 🚨 Security Considerations
+## 🔒 RBAC System
 
-- All passwords are hashed using bcrypt
-- JWT tokens have configurable expiration
-- Rate limiting prevents abuse
-- Input validation on all endpoints
-- RBAC ensures proper access control
-- CORS configured for security
-- Environment variables for sensitive data
+### **Keycloak-style Authorization**
+```typescript
+// Define permissions on controller methods
+@Permissions('contact:view', 'contact:edit')
+async getContact(@Param('id') id: string) {
+  // Method implementation
+}
 
-## 📈 Monitoring & Logging
+// Resources and Scopes
+// - Resources: contact, user, campaign, ticket
+// - Scopes: view, create, edit, delete, assign
+// - Permissions: contact:view, user:create, etc.
+```
 
-- Structured logging with Pino
-- Request/response logging
-- Error tracking
-- Performance monitoring
-- Health check endpoints
+### **Default Roles**
+- **Super Admin**: Full system access
+- **Organization Admin**: Organization-level admin
+- **Manager**: Team management
+- **Agent**: Basic CRM operations
+- **User**: Limited access
+
+## 📞 VoIP Integration
+
+### **Call Management**
+```typescript
+// Initiate outbound call
+POST /api/calls/initiate
+{
+  "contactId": "uuid",
+  "phoneNumber": "+1234567890",
+  "campaignId": "uuid"
+}
+
+// Webhook for call events
+POST /api/calls/webhook
+{
+  "callId": "uuid",
+  "status": "answered",
+  "duration": 120
+}
+```
+
+## 🐳 Docker Deployment
+
+### **Development**
+```bash
+# Start with development tools
+yarn docker:compose:dev
+
+# Access services:
+# - App: http://localhost:3000
+# - pgAdmin: http://localhost:8080
+# - Redis Commander: http://localhost:8081
+```
+
+### **Production**
+```bash
+# Production deployment
+yarn docker:compose:prod
+
+# With Nginx reverse proxy
+docker-compose --profile production up -d
+```
+
+## 📊 Monitoring & Health
+
+### **Health Checks**
+```bash
+# Application health
+GET /api/health
+
+# Database health
+GET /api/health/database
+
+# Redis health
+GET /api/health/redis
+```
+
+### **Logging**
+- **Structured logging** with context
+- **Audit trails** for all operations
+- **Performance monitoring**
+- **Error tracking** and alerting
+
+## 🔧 Development
+
+### **Available Scripts**
+```bash
+# Development
+yarn start:dev          # Start with hot reload
+yarn start:debug        # Start with debugger
+
+# Testing
+yarn test               # Run tests
+yarn test:watch         # Watch mode
+yarn test:cov           # Coverage report
+yarn test:e2e           # End-to-end tests
+
+# Database
+yarn migration:generate # Generate migration
+yarn migration:run      # Run migrations
+yarn migration:revert   # Revert migration
+yarn seed              # Seed database
+
+# Docker
+yarn docker:build       # Build image
+yarn docker:compose:up  # Start services
+yarn docker:compose:down # Stop services
+```
+
+### **Code Quality**
+```bash
+# Linting
+yarn lint
+
+# Formatting
+yarn format
+
+# Type checking
+yarn build
+```
+
+## 🏗️ Project Structure
+
+```
+src/
+├── auth/                    # Authentication module
+│   ├── controllers/        # Auth endpoints
+│   ├── services/          # Auth business logic
+│   ├── guards/            # JWT & RBAC guards
+│   ├── strategies/        # Passport strategies
+│   ├── dtos/              # Auth DTOs
+│   └── auth.module.ts     # Auth module
+├── users/                  # User management
+├── organizations/          # Multi-tenant orgs
+├── roles/                  # RBAC roles
+├── permissions/            # RBAC permissions
+├── contacts/               # Contact management
+├── campaigns/              # Campaign management
+├── tickets/                # Ticket system
+├── calls/                  # VoIP integration
+├── analytics/              # Analytics & reporting
+├── settings/               # System settings
+├── notifications/          # Notification system
+├── shared/                 # Shared services
+│   ├── services/          # Common services
+│   ├── guards/            # Shared guards
+│   ├── interceptors/      # Shared interceptors
+│   ├── decorators/        # Custom decorators
+│   └── filters/           # Exception filters
+├── config/                 # Configuration
+├── main.ts                 # Application entry
+└── app.module.ts          # Root module
+```
+
+## 🔐 Security Features
+
+- **JWT token rotation**
+- **Password hashing** with bcrypt
+- **Rate limiting** and throttling
+- **CORS protection**
+- **Input validation** and sanitization
+- **SQL injection prevention**
+- **XSS protection**
+- **Audit logging**
+
+## 📈 Performance
+
+- **Database indexing** for optimal queries
+- **Redis caching** for sessions and data
+- **Connection pooling** for database
+- **Compression** middleware
+- **Response caching** strategies
 
 ## 🤝 Contributing
 
@@ -378,21 +394,24 @@ async findAll() {
 
 ## 📄 License
 
-This project is licensed under the MIT License.
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
 ## 🆘 Support
 
-For support and questions:
-- Create an issue in the repository
-- Check the API documentation at `/api/docs`
-- Review the logs for debugging information
+- **Documentation**: [API Docs](http://localhost:3000/api/docs)
+- **Issues**: [GitHub Issues](https://github.com/your-repo/issues)
+- **Discussions**: [GitHub Discussions](https://github.com/your-repo/discussions)
 
-## 🔄 Changelog
+## 🚀 Roadmap
 
-### v1.0.0
-- Initial release
-- Multi-tenant CRM system
-- RBAC implementation
-- Complete API documentation
-- Docker support
-- Database seeding
+- [ ] **Advanced Analytics Dashboard**
+- [ ] **Mobile App Support**
+- [ ] **Third-party Integrations**
+- [ ] **Advanced Workflow Automation**
+- [ ] **AI-powered Insights**
+- [ ] **Multi-language Support**
+- [ ] **Advanced Reporting Engine**
+
+---
+
+**Built with ❤️ using NestJS, PostgreSQL, and Redis**

@@ -1,56 +1,67 @@
-# Stage 1: Build stage
-FROM node:22 AS builder
+# Multi-stage build for CRM SaaS Backend
+FROM node:18-alpine AS base
 
-# Set the working directory
-WORKDIR /usr/src/app
+# Set working directory
+WORKDIR /app
 
-# Copy package files and install dependencies
+# Copy package files
 COPY package*.json ./
-RUN npm install
+COPY yarn.lock ./
 
-# Copy the rest of the application code
+# Install dependencies
+RUN yarn install --frozen-lockfile
+
+# Copy source code
 COPY . .
+
+# Development stage
+FROM base AS development
+
+# Expose port
+EXPOSE 3000
+
+# Start development server
+CMD ["yarn", "start:dev"]
+
+# Build stage
+FROM base AS build
 
 # Build the application
-RUN npm run build
+RUN yarn build
 
-# Stage 2: Development stage
-FROM node:22 AS development
+# Production stage
+FROM node:18-alpine AS production
 
-# Set the working directory
-WORKDIR /usr/src/app
+# Create app user
+RUN addgroup -g 1001 -S nodejs
+RUN adduser -S nestjs -u 1001
 
-# Copy package files and install dependencies
+# Set working directory
+WORKDIR /app
+
+# Copy package files
 COPY package*.json ./
-RUN npm install
-
-# Copy the application code
-COPY . .
-
-# Expose the application port
-EXPOSE 3000
-
-# Install global dependencies for development
-RUN npm install -g @nestjs/cli
-
-# Default command for development
-CMD ["npm", "run", "start:dev"]
-
-# Stage 3: Production stage (default)
-FROM node:22 AS production
-
-# Set the working directory
-WORKDIR /usr/src/app
+COPY yarn.lock ./
 
 # Install only production dependencies
-COPY package*.json ./
-RUN npm install --only=production
+RUN yarn install --frozen-lockfile --production && yarn cache clean
 
-# Copy the build artifacts from the builder stage
-COPY --from=builder /usr/src/app/dist ./dist
+# Copy built application
+COPY --from=build --chown=nestjs:nodejs /app/dist ./dist
+COPY --from=build --chown=nestjs:nodejs /app/node_modules ./node_modules
 
-# Expose the application port
+# Create necessary directories
+RUN mkdir -p /app/uploads /app/logs && chown -R nestjs:nodejs /app
+
+# Switch to non-root user
+USER nestjs
+
+# Expose port
 EXPOSE 3000
 
-# Default command
-CMD ["node", "dist/src/main"]
+# Health check
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD node dist/health-check.js
+
+# Start production server
+CMD ["node", "dist/main"]
